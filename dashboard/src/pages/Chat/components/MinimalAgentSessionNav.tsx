@@ -44,6 +44,7 @@ import {
 import AgentUnreadBadge from "./AgentUnreadBadge";
 import ChatNavScopeTabs, {
   ChatNavCreateButton,
+  ChatNavNewSessionButton,
   ChatNavScopeEmpty,
 } from "./ChatNavScopeTabs";
 import ExpertSortMenu from "./ExpertSortMenu";
@@ -124,6 +125,8 @@ interface MinimalAgentSessionNavProps {
   onAgentSelect: (agentId: string) => void;
   /** Start a fresh (unsaved) chat with the given expert. */
   onNewChat: (agentId: string) => void;
+  /** New chat with the configured default expert (sidebar create row). */
+  onNewSession?: () => void;
   onDeleteActive: (
     id: string,
     compact: boolean,
@@ -364,6 +367,7 @@ export default function MinimalAgentSessionNav({
   onSelect,
   onAgentSelect,
   onNewChat,
+  onNewSession,
   onDeleteActive,
   onRenameActive,
   onPinActive,
@@ -757,6 +761,9 @@ export default function MinimalAgentSessionNav({
           scope={navScope}
           onCreate={() => navCreate.open(navScope)}
         />
+        {onNewSession ? (
+          <ChatNavNewSessionButton onClick={onNewSession} />
+        ) : null}
         <ExpertSortMenu mode={sortMode} onChange={setSortMode} />
       </div>
       {navCreate.drawers}

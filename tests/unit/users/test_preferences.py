@@ -7,12 +7,14 @@ import pytest
 from octop.infra.errors import ErrorCode, OctopError
 from octop.infra.users.preferences import (
     ModelReasoningPreference,
+    get_default_chat_agent_id_from_json,
     get_model_reasoning_from_json,
     get_onboarding_completed_from_json,
     get_preferred_model_from_json,
     get_remote_browser_bookmarks_from_json,
     get_sidebar_nav_from_json,
     get_timezone_from_preferences_json,
+    merge_default_chat_agent_json,
     merge_model_preferences_json,
     merge_onboarding_completed_json,
     merge_preferences_json,
@@ -52,6 +54,15 @@ def test_validate_rejects_over_limit() -> None:
     with pytest.raises(OctopError) as ei:
         validate_remote_browser_bookmarks(items)
     assert ei.value.code is ErrorCode.SLASH_BAD_ARGS
+
+
+def test_default_chat_agent_pref_roundtrip_preserves_other_keys() -> None:
+    raw = merge_default_chat_agent_json('{"timezone": "Asia/Shanghai"}', " bot-1 ")
+    assert get_default_chat_agent_id_from_json(raw) == "bot-1"
+    assert '"timezone":"Asia/Shanghai"' in raw
+    cleared = merge_default_chat_agent_json(raw, None)
+    assert get_default_chat_agent_id_from_json(cleared) is None
+    assert '"timezone":"Asia/Shanghai"' in cleared
 
 
 def test_get_remote_browser_bookmarks_from_json_roundtrip() -> None:

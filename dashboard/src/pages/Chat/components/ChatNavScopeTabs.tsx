@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import cx from "classnames";
-import { Plus } from "lucide-react";
+import { MessageSquarePlus, Plus } from "lucide-react";
 import { CHAT_NAV_SCOPES, type ChatNavScope } from "../utils/chatNavScope";
 import styles from "../index.module.less";
 
@@ -83,6 +83,23 @@ export function ChatNavCreateButton({
     >
       <Plus size={14} strokeWidth={2} aria-hidden />
       {t(action.key, action.fallback)}
+    </button>
+  );
+}
+
+/** New chat with the configured default expert, next to the create button. */
+export function ChatNavNewSessionButton({ onClick }: { onClick: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <button
+      type="button"
+      className={styles.sessionNewSession}
+      title={t("chat.navNewSessionHint", "使用默认专家新建会话")}
+      aria-label={t("chat.navNewSession", "新建会话")}
+      onClick={onClick}
+    >
+      <MessageSquarePlus size={14} strokeWidth={1.75} aria-hidden />
+      {t("chat.navNewSession", "新建会话")}
     </button>
   );
 }

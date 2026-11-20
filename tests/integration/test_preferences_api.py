@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from tests.support.auth import create_user
+from tests.support.auth import create_agent, create_user
 
 
 @pytest.mark.asyncio
@@ -88,6 +88,35 @@ async def test_preferences_timezone_rejects_invalid_value(env) -> None:
     client, _srv, auth = env
     r = await client.patch("/api/preferences", headers=auth, json={"timezone": "BAD_ZONE"})
     assert r.status_code in (400, 422)
+
+
+@pytest.mark.asyncio
+async def test_preferences_default_chat_agent_roundtrip(env) -> None:
+    client, _srv, auth = env
+    agent_id = await create_agent(client, auth, name="default-chat-bot")
+
+    r = await client.get("/api/preferences", headers=auth)
+    assert r.json()["default_chat_agent_id"] is None
+
+    r = await client.patch(
+        "/api/preferences", headers=auth, json={"default_chat_agent_id": agent_id}
+    )
+    assert r.status_code == 200
+    assert r.json()["default_chat_agent_id"] == agent_id
+
+    r = await client.get("/api/preferences", headers=auth)
+    assert r.json()["default_chat_agent_id"] == agent_id
+
+    r = await client.patch(
+        "/api/preferences",
+        headers=auth,
+        json={"default_chat_agent_id": "agent-not-visible"},
+    )
+    assert r.status_code in (400, 403)
+
+    r = await client.patch("/api/preferences", headers=auth, json={"default_chat_agent_id": None})
+    assert r.status_code == 200
+    assert r.json()["default_chat_agent_id"] is None
 
 
 @pytest.mark.asyncio

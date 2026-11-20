@@ -47,6 +47,7 @@ import { useUserRole } from "../hooks/useUserRole";
 import { useIsMobile } from "../hooks/useIsMobile";
 import AppVersionBadge from "./AppVersionBadge";
 import ThemeSwitcher from "./ThemeSwitcher";
+import DefaultChatAgentPicker from "./DefaultChatAgentPicker";
 import PaletteSwitcher from "./PaletteSwitcher";
 import type { OctopUser } from "../api/modules/auth";
 import { useLayoutMode } from "../context/LayoutModeContext";
@@ -592,6 +593,20 @@ export default function AvatarDropdown({
           ]}
           onChange={(val) => setLayoutMode(val as LayoutMode)}
         />
+      </section>
+
+      <Divider className={styles.settingsDivider} />
+
+      <section className={styles.settingsSection}>
+        <div className={styles.settingsSectionHead}>
+          <h3 className={styles.settingsSectionTitle}>
+            {t("account.defaultChatAgent")}
+          </h3>
+          <p className={styles.settingsSectionDesc}>
+            {t("account.defaultChatAgentHint")}
+          </p>
+        </div>
+        <DefaultChatAgentPicker />
       </section>
 
       <Divider className={styles.settingsDivider} />

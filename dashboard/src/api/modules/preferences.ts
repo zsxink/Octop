@@ -32,6 +32,8 @@ export interface UserPreferences {
   sidebar_nav?: SidebarNavLayoutPref | null;
   /** True once the user finished or skipped the welcome guide. */
   onboarding_completed?: boolean;
+  /** Expert id used by the chat sidebar's “new session” shortcut. */
+  default_chat_agent_id?: string | null;
 }
 
 export type PatchPreferencesBody = {
@@ -41,6 +43,7 @@ export type PatchPreferencesBody = {
   model_reasoning?: UserPreferences["model_reasoning"];
   sidebar_nav?: SidebarNavLayoutPref | null;
   onboarding_completed?: boolean;
+  default_chat_agent_id?: string | null;
 };
 
 export const preferencesApi = {

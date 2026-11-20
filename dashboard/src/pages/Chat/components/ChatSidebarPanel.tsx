@@ -34,6 +34,8 @@ interface ChatSidebarPanelProps {
   onAgentSelect: (agentId: string) => void;
   /** Start a fresh chat from an expert row (classic + minimal). */
   onNewChatWithAgent: (agentId: string) => void;
+  /** Start a fresh chat with the configured default expert. */
+  onNewSession?: () => void;
   onDeleteSession: (
     id: string,
     compact: boolean,
@@ -73,6 +75,7 @@ export default function ChatSidebarPanel({
   onSelectSession,
   onAgentSelect,
   onNewChatWithAgent,
+  onNewSession,
   onDeleteSession,
   onRenameSession,
   onPinSession,
@@ -115,6 +118,7 @@ export default function ChatSidebarPanel({
       onSelect={onSelectSession}
       onAgentSelect={onAgentSelect}
       onNewChat={onNewChatWithAgent}
+      onNewSession={onNewSession}
       onDeleteActive={onDeleteSession}
       onRenameActive={onRenameSession}
       onPinActive={onPinSession}
@@ -137,6 +141,7 @@ export default function ChatSidebarPanel({
       onSelect={onSelectSession}
       onAgentSelect={onAgentSelect}
       onNewChat={onNewChatWithAgent}
+      onNewSession={onNewSession}
       onDelete={onDeleteSession}
       onRename={onRenameSession}
       onPin={onPinSession}

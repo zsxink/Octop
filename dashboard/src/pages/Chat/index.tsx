@@ -78,6 +78,7 @@ import {
   projectChatAgentOption,
 } from "../../context/AgentContext";
 import { useLayoutMode } from "../../context/LayoutModeContext";
+import { useDefaultChatAgent } from "../../hooks/useDefaultChatAgent";
 import { useBrowserSessionState } from "../../hooks/useBrowserSessionState";
 import { prefetchVoiceConfig } from "../../hooks/useVoiceConfig";
 import {
@@ -271,6 +272,7 @@ function ChatPageInner() {
    * from "none of yours are running" before offering the create-expert nudge.
    */
   const unreadyExperts = Math.max(0, agents.length - sidebarAgents.length);
+  const { agent: defaultChatAgent } = useDefaultChatAgent(sidebarAgents);
 
   const {
     status: memoryMaint,
@@ -1027,6 +1029,20 @@ function ChatPageInner() {
     startNewChat();
   }, [clearQueued, startNewChat]);
 
+  const handleNewSession = useCallback(() => {
+    if (!defaultChatAgent) {
+      antMessage.info(
+        t(
+          "chat.navNoDefaultExpert",
+          "暂无可聊天的专家，请先创建或启动一个专家",
+        ),
+      );
+      return;
+    }
+    clearQueued();
+    handleNewChatWithAgent(defaultChatAgent.agent_id);
+  }, [clearQueued, defaultChatAgent, handleNewChatWithAgent, t]);
+
   useEffect(() => {
     return chatStore.onSlashAction((ev) => {
       if (ev.action === "switch_agent" && ev.agent_id) {
@@ -1442,6 +1458,7 @@ function ChatPageInner() {
         clearQueued();
         handleNewChatWithAgent(agentId);
       }}
+      onNewSession={handleNewSession}
       onDeleteSession={handleDeleteSession}
       onRenameSession={renameSession}
       onPinSession={pinSession}

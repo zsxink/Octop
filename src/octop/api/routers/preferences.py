@@ -15,11 +15,13 @@ from octop.infra.users.preferences import (
     MAX_REMOTE_BROWSER_BOOKMARKS,
     PREFERENCES_KEY_TIMEZONE,
     ModelReasoningPreference,
+    get_default_chat_agent_id_from_json,
     get_model_reasoning_from_json,
     get_onboarding_completed_from_json,
     get_preferred_model_from_json,
     get_remote_browser_bookmarks_from_json,
     get_sidebar_nav_from_json,
+    merge_default_chat_agent_json,
     merge_sidebar_nav_json,
     parse_preferences_json,
 )
@@ -80,6 +82,10 @@ class PreferencesResponse(BaseModel):
         default=False,
         description="True once the user finished or skipped the dashboard welcome guide.",
     )
+    default_chat_agent_id: str | None = Field(
+        default=None,
+        description="Expert used by the dashboard's new-session shortcut. Null lets the client pick the first available expert.",
+    )
 
 
 class PatchPreferencesBody(BaseModel):
@@ -99,6 +105,10 @@ class PatchPreferencesBody(BaseModel):
         default=None,
         description="Mark the welcome guide as done (`true`) or show it again (`false`).",
     )
+    default_chat_agent_id: str | None = Field(
+        default=None,
+        description="Expert used by the new-session shortcut. Null clears the preference.",
+    )
 
     @model_validator(mode="after")
     def at_least_one_field(self) -> Self:
@@ -111,6 +121,7 @@ class PatchPreferencesBody(BaseModel):
                 "timezone",
                 "sidebar_nav",
                 "onboarding_completed",
+                "default_chat_agent_id",
             }
         ):
             raise ValueError("at least one preference field is required")
@@ -145,6 +156,7 @@ def _response(row: Any) -> PreferencesResponse:
         timezone=parse_preferences_json(raw).get(PREFERENCES_KEY_TIMEZONE),
         sidebar_nav=_sidebar_nav_response(raw),
         onboarding_completed=get_onboarding_completed_from_json(raw),
+        default_chat_agent_id=get_default_chat_agent_id_from_json(raw),
     )
 
 
@@ -235,5 +247,29 @@ async def patch_preferences(
         server.services.user_repo.set_preferences_json(user.id, merged)
     if body.onboarding_completed is not None:
         await server.user_manager.set_onboarding_completed(user.username, body.onboarding_completed)
+    if "default_chat_agent_id" in body.model_fields_set:
+        agent_id = body.default_chat_agent_id
+        if agent_id is not None:
+            agent_id = agent_id.strip() or None
+        if agent_id is not None:
+            assert server.app_runtime is not None
+            visible_ids = {
+                row.agent_id for row in server.app_runtime.agent_registry.list_agents(user.id)
+            }
+            visible_ids.update(
+                row.agent_id
+                for row in server.services.agent_repo.list_shared(
+                    exclude_user_id=user.id,
+                    viewer_user_id=None if user.is_admin else user.id,
+                )
+            )
+            if agent_id not in visible_ids:
+                raise OctopError(
+                    ErrorCode.RESOURCE_NOT_ALLOWED,
+                    "expert is not visible to this user",
+                )
+        row = server.services.user_repo.get(user.id)
+        merged = merge_default_chat_agent_json(row.preferences_json if row else None, agent_id)
+        server.services.user_repo.set_preferences_json(user.id, merged)
     row = server.services.user_repo.get(user.id)
     return _response(row)

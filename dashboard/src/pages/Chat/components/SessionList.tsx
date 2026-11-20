@@ -56,6 +56,7 @@ import {
 } from "../utils/chatNavScope";
 import ChatNavScopeTabs, {
   ChatNavCreateButton,
+  ChatNavNewSessionButton,
   ChatNavScopeEmpty,
 } from "./ChatNavScopeTabs";
 import { useChatNavDrawers } from "./ChatNavDrawers";
@@ -613,6 +614,8 @@ interface SessionListProps {
   onSelect: (sessionId: string, agentId: string) => void;
   onAgentSelect: (agentId: string) => void;
   onNewChat: (agentId: string) => void;
+  /** New chat with the configured default expert (sidebar create row). */
+  onNewSession?: () => void;
   onDelete: (
     id: string,
     compact: boolean,
@@ -638,6 +641,7 @@ export default function SessionList({
   onSelect,
   onAgentSelect,
   onNewChat,
+  onNewSession,
   onDelete,
   onRename,
   onPin,
@@ -916,6 +920,9 @@ export default function SessionList({
           scope={navScope}
           onCreate={() => navCreate.open(navScope)}
         />
+        {onNewSession ? (
+          <ChatNavNewSessionButton onClick={onNewSession} />
+        ) : null}
         <ExpertSortMenu mode={sortMode} onChange={setSortMode} />
       </div>
       {navCreate.drawers}

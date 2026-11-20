@@ -474,6 +474,34 @@
   }
 }
 
+.sessionNewSession {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--fn-color-brand);
+  border-radius: 8px;
+  background: var(--fn-color-brand);
+  color: var(--fn-color-on-brand, #fff);
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--fn-color-brand-hover);
+    border-color: var(--fn-color-brand-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--fn-color-brand);
+    outline-offset: 2px;
+  }
+}
+
 .sessionScopeTabs {
   display: flex;
   flex-shrink: 0;

@@ -18,6 +18,7 @@ PREFERENCES_KEY_MODEL_REASONING = "model_reasoning"
 PREFERENCES_KEY_TIMEZONE = "timezone"
 PREFERENCES_KEY_SIDEBAR_NAV = "sidebar_nav"
 PREFERENCES_KEY_ONBOARDING_COMPLETED = "onboarding_completed"
+PREFERENCES_KEY_DEFAULT_CHAT_AGENT = "default_chat_agent_id"
 
 # Keep in sync with dashboard/src/layouts/sidebarNav.tsx SIDEBAR_NAV_KEYS.
 SIDEBAR_NAV_KEYS = frozenset(
@@ -131,6 +132,14 @@ def normalize_model_ref(value: Any) -> str | None:
 
 def get_preferred_model_from_json(raw: str | None) -> str | None:
     return normalize_model_ref(parse_preferences_json(raw).get(PREFERENCES_KEY_PREFERRED_MODEL))
+
+
+def get_default_chat_agent_id_from_json(raw: str | None) -> str | None:
+    """Agent id used by the dashboard's “new session” shortcut."""
+    value = parse_preferences_json(raw).get(PREFERENCES_KEY_DEFAULT_CHAT_AGENT)
+    if not isinstance(value, str):
+        return None
+    return value.strip() or None
 
 
 def normalize_reasoning_preference(value: Any) -> ModelReasoningPreference:
@@ -324,4 +333,13 @@ def merge_onboarding_completed_json(current_raw: str | None, completed: bool) ->
         data[PREFERENCES_KEY_ONBOARDING_COMPLETED] = True
     else:
         data.pop(PREFERENCES_KEY_ONBOARDING_COMPLETED, None)
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+
+
+def merge_default_chat_agent_json(current_raw: str | None, agent_id: str | None) -> str:
+    data = parse_preferences_json(current_raw)
+    if agent_id is None:
+        data.pop(PREFERENCES_KEY_DEFAULT_CHAT_AGENT, None)
+    else:
+        data[PREFERENCES_KEY_DEFAULT_CHAT_AGENT] = agent_id.strip()
     return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
