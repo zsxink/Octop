@@ -255,9 +255,9 @@
   width: 32px;
   height: 32px;
   border-radius: var(--fn-radius-full);
-  border: none;
-  background: transparent;
-  color: var(--fn-text-quaternary);
+  border: 1px solid var(--fn-color-brand-glow);
+  background: var(--fn-bg-secondary);
+  color: var(--fn-color-brand);
   cursor: pointer;
   transition:
     color var(--fn-transition-fast),
@@ -266,8 +266,10 @@
     transform 0.15s ease;
 
   &:hover {
-    color: var(--fn-text-brand);
+    color: var(--fn-color-brand-hover);
     background: var(--fn-color-brand-bg);
+    border-color: var(--fn-color-brand);
+    box-shadow: 0 0 0 2px var(--fn-color-brand-glow);
   }
 
   &:disabled {
@@ -386,17 +388,19 @@
   width: 32px;
   height: 32px;
   border-radius: var(--fn-radius-full);
-  border: none;
-  background: transparent;
-  color: var(--fn-text-quaternary);
+  border: 1px solid var(--fn-color-brand-glow);
+  background: var(--fn-bg-secondary);
+  color: var(--fn-color-brand);
   cursor: pointer;
   transition:
     color var(--fn-transition-fast),
     background var(--fn-transition-fast);
 
   &:hover {
-    color: var(--fn-text-brand);
+    color: var(--fn-color-brand-hover);
     background: var(--fn-color-brand-bg);
+    border-color: var(--fn-color-brand);
+    box-shadow: 0 0 0 2px var(--fn-color-brand-glow);
   }
 
   &:focus-visible {

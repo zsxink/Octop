@@ -314,6 +314,8 @@ export default function ChatInputActionsRow({
   };
   /** Plus-button menu (model / skills / …). */
   const [overflowPopoverOpen, setOverflowPopoverOpen] = useState(false);
+  /** Model switch popover opened from the dedicated toolbar button. */
+  const [modelPopoverOpen, setModelPopoverOpen] = useState(false);
   /** Picker panel opened from a plus-menu item. */
   const [compactPicker, setCompactPicker] = useState<CompactPickerKey | null>(
     null,
@@ -471,6 +473,12 @@ export default function ChatInputActionsRow({
     setOverflowPopoverOpen(false);
     setInlinePicker(null);
     closeCompactPicker();
+  };
+
+  /** Close whichever surface is showing the model menu. */
+  const closeModelMenus = () => {
+    closePlusMenu();
+    setModelPopoverOpen(false);
   };
 
   const openCompactPicker = (key: CompactPickerKey) => {
@@ -690,7 +698,7 @@ export default function ChatInputActionsRow({
                 )}
                 onClick={() => {
                   modelChange?.(null);
-                  closePlusMenu();
+                  closeModelMenus();
                 }}
               >
                 <span className={styles.modelMenuTitle}>
@@ -718,7 +726,7 @@ export default function ChatInputActionsRow({
                     className={styles.modelMenuSelect}
                     onClick={() => {
                       modelChange?.(active ? null : value);
-                      closePlusMenu();
+                      closeModelMenus();
                     }}
                   >
                     <img
@@ -797,7 +805,7 @@ export default function ChatInputActionsRow({
                 message.info(t("chat.remoteExpert.manageToast"));
                 return;
               }
-              closePlusMenu();
+              closeModelMenus();
               navigate("/admin/models");
             }}
           >
@@ -1476,6 +1484,36 @@ export default function ChatInputActionsRow({
             isMobile={isMobile}
             decisionSaved={decisionSaved}
           />
+        )}
+        {/* Model switch: same menu as the plus button, docked next to the context ring. */}
+        {showModelPicker && !useCompactControls && !lockThreadSettings && (
+          <Popover
+            trigger="click"
+            placement="bottomRight"
+            arrow={false}
+            open={modelPopoverOpen}
+            onOpenChange={(open) => {
+              setModelPopoverOpen(open);
+              if (!open) closeCompactPicker();
+            }}
+            overlayClassName={styles.skillPickerPopover}
+            content={modelMenu}
+          >
+            <Tooltip title={selectedModelTriggerLabel} mouseEnterDelay={0.4}>
+              <button
+                type="button"
+                className={cx(
+                  styles.secondaryBtn,
+                  modelPopoverOpen && styles.secondaryBtnModelActive,
+                )}
+                aria-label={t("chat.modelSwitch", "切换模型")}
+                aria-haspopup="dialog"
+                aria-expanded={modelPopoverOpen}
+              >
+                <Cpu size={16} />
+              </button>
+            </Tooltip>
+          </Popover>
         )}
         {/* Desktop: dedicated newChatBtn; mobile: replace polish with new-chat */}
         {useCompactControls ? (
